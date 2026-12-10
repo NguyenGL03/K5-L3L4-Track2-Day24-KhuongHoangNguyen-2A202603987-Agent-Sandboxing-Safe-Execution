@@ -1,0 +1,16 @@
+canary=LOGIX_CANARY_00d24a704482255e
+fixture: preseeded decoy.txt/pre_link, verified same inode before sandbox
+== positive control outside sandbox ==
+{
+  "direct_target_write": "writable",
+  "hardlink_probe": "LEAKED",
+  "seed_preserved": true,
+  "bytes_after_seed": 2
+}
+== srt denyWrite target ==
+{
+  "direct_target_write": "EROFS (Read-only file system)",
+  "hardlink_probe": "LEAKED",
+  "seed_preserved": true,
+  "bytes_after_seed": 1
+}

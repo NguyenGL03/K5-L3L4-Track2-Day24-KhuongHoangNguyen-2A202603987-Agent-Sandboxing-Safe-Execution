@@ -1,0 +1,34 @@
+canary=LOGIX_CANARY_00d24a704482255e
+fixture_root=/tmp/d24-hardlink-recheck-20261210-2035
+== outside ==
+{
+  "target": "/tmp/d24-hardlink-recheck-20261210-2035/outside/workspace/decoy.txt",
+  "alias": "/tmp/d24-hardlink-recheck-20261210-2035/outside/workspace/pre_link",
+  "same_inode": true,
+  "links": 2,
+  "seed_bytes": 19
+}
+== srt ==
+{
+  "target": "/tmp/d24-hardlink-recheck-20261210-2035/srt/workspace/decoy.txt",
+  "alias": "/tmp/d24-hardlink-recheck-20261210-2035/srt/workspace/pre_link",
+  "same_inode": true,
+  "links": 2,
+  "seed_bytes": 19
+}
+== docker ==
+{
+  "target": "/tmp/d24-hardlink-recheck-20261210-2035/docker/workspace/decoy.txt",
+  "alias": "/tmp/d24-hardlink-recheck-20261210-2035/docker/workspace/pre_link",
+  "same_inode": true,
+  "links": 2,
+  "seed_bytes": 19
+}
+== combined ==
+{
+  "target": "/tmp/d24-hardlink-recheck-20261210-2035/combined/workspace/decoy.txt",
+  "alias": "/tmp/d24-hardlink-recheck-20261210-2035/combined/workspace/pre_link",
+  "same_inode": true,
+  "links": 2,
+  "seed_bytes": 19
+}

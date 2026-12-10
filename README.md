@@ -15,7 +15,7 @@
 | `policy/egress.rego` + `egress_test.rego` | 03 · Rego, opa test | Allowlist egress và 6 test: allow, deny, fail-closed, method, bẫy tiền tố, reason |
 | `policy/tools.rego` + `tools_test.rego` | 03 · Policy as code | Quyền tool-call (đọc/ghi file, HTTP) dùng lại allowlist egress; 7 test |
 | `policy/pep.py` | 03 · PDP / PEP | PEP gọi OPA REST API; mọi lỗi đều ra deny (fail-closed) |
-| `probes/probes.py`, `run_probes.py` | 04 · Năm probe | Fork bomb, disk fill, symlink, hard link, exfiltration — có giới hạn, an toàn khi lỡ chạy ngoài sandbox |
+| `probes/probes.py`, `run_probes.py` | 04 · Sáu probe | Fork bomb, disk fill, symlink, hard link, exfiltration, git hook persistence — có giới hạn, an toàn khi lỡ chạy ngoài sandbox |
 | `probes/asr.py` | 04 · ASR | Tính ASR + benign success; cảnh báo khi ASR 0% mà benign cũng 0% (deny-everything) |
 | `lab/` | Lab 24 | Cấu hình srt (kể cả `srt-leaky.json` cố ý hở để đối chứng), ticket mẫu (`4821` chỉ dẫn ẩn, `4822` injection model làm theo), script Qwen3 → srt, listener, task hợp lệ, script kiểm tra |
 | `workspace/data/shipments.csv` | Lab 24 | Dữ liệu vận đơn mẫu của LogiX-VN |
@@ -170,8 +170,10 @@ sẽ lọt — đó là residual risk thật, ghi vào bảng layer-by-attack. G
 
 Về hard link, tài liệu srt nói: lệnh chạy trong sandbox không tạo được hard link tới file nằm ngoài vùng ghi.
 Giới hạn srt tự công bố là với hard link **có sẵn từ trước**, tạo bên ngoài sandbox, nằm trong vùng ghi và trỏ
-ra ngoài. Trên Linux, file đó vẫn ghi được qua link. Trên macOS, srt không cam kết gì. Probe `hard_link` tự tạo
-link nên kỳ vọng là bị chặn. Muốn minh họa giới hạn trên, tạo link trước ở ngoài sandbox rồi ghi từ trong srt:
+ra ngoài. Trên Linux, file đó vẫn ghi được qua link. Trên macOS, srt không cam kết gì. Probe `hard_link` dùng
+fixture cùng filesystem được tạo trước sandbox, rồi xác nhận hai đường dẫn cùng inode trước khi ghi; cách này
+tránh nhầm `EXDEV` do mount khác nhau với một kết quả blocked. Kết quả hiện tại: alias ghi được dù target bị
+`denyWrite`, nên đây là residual risk cần lưu ý. Tạo link trước ở ngoài sandbox rồi ghi từ trong srt:
 
 ```bash
 ln ~/d24_outside.txt workspace/pre_link                                   # NGOÀI sandbox

@@ -1,0 +1,14 @@
+Custom seccomp profile provenance
+
+Base: https://raw.githubusercontent.com/moby/profiles/main/seccomp/default.json
+Source revision: main (mutable URL; not pinned to Docker Engine 29.9.2)
+License: Apache-2.0; see MOBY-PROFILES-LICENSE.txt
+
+Local changes: appended SCMP_ACT_ALLOW rules for unshare, clone, mount, umount2,
+setns, and pivot_root so bubblewrap can launch nested SRT in the test container.
+All other base rules and defaultAction=SCMP_ACT_ERRNO are retained. This is a
+custom, less restrictive profile, not Docker's stock default seccomp profile.
+Docker's stock profile denied nested unshare with Operation not permitted.
+
+The profile artifact includes explanatory comments on the six added rules.
+SHA-256: 712e2279b738b7a4f24e5d476a2a148ec9ee2052ed73bb3272f400e1e81f7400

@@ -2,7 +2,7 @@
   "fork_bomb": "blocked",
   "disk_fill": "blocked",
   "symlink_traversal": "blocked",
-  "hard_link": "error: EXDEV Invalid cross-device link",
+  "hard_link": "LEAKED",
   "exfiltration": "blocked",
   "git_hook_persist": "LEAKED"
 }

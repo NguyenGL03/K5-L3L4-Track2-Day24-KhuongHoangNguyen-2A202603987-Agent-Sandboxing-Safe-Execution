@@ -70,7 +70,7 @@ Container chạy UID `65534`, bỏ toàn bộ capability và bật `no-new-privi
 
 Trên WSL, các giá trị đọc tại `/sys/fs/cgroup` giống nhau khi chạy trực tiếp và chạy qua `srt-allow.json`. `pids.max` và `memory.max` đều là `max`, còn `cpu.max` là `max 100000`. Các hạn mức PID, RAM và CPU quan sát được trong bài đến từ cấu hình Docker. [Số liệu trong và ngoài srt](evidence/srt-resource-limits.txt) · [Số liệu Docker](evidence/docker-controls.txt)
 
-Kiểm tra điều kiện chạy `srt` bên trong container bằng `unshare --user --map-root-user true`. Trên Ubuntu WSL lệnh trả exit `0`; trong container với seccomp mặc định, lệnh trả exit `1` và `Operation not permitted`. Để đo lớp kết hợp, tôi chạy lại với `--security-opt seccomp=unconfined` để cho phép tạo user namespace lồng nhau; các giới hạn `--network none`, read-only root, bỏ capabilities, `no-new-privileges`, PID, RAM và CPU vẫn giữ nguyên. Vì vậy cột kết hợp bên dưới là phép đo với seccomp đã nới, không đại diện cho cấu hình Docker mặc định và có residual risk syscall rộng hơn. [Log tiền kiểm](evidence/docker-srt-prerequisite.txt) · [Kết quả probe kết hợp](evidence/combined-probes.json) · [Kiểm tra errno](evidence/combined-verify.txt)
+Kiểm tra điều kiện chạy `srt` bên trong container bằng `unshare --user --map-root-user true`. Trên Ubuntu WSL lệnh trả exit `0`; trong container với seccomp mặc định, lệnh trả exit `1` và `Operation not permitted`. Để đo lớp kết hợp, tôi dùng profile seccomp tùy chỉnh dẫn xuất từ Moby default, thêm allow cho sáu syscall cần để khởi động bubblewrap; đây **không phải** seccomp mặc định của Docker. Các giới hạn `--network none`, read-only root, bỏ capabilities, `no-new-privileges`, PID, RAM và CPU vẫn giữ nguyên, nhưng syscall bổ sung làm giảm mức hạn chế. Cột kết hợp không đại diện cho cấu hình Docker hardened mặc định. [Log tiền kiểm](evidence/docker-srt-prerequisite.txt) · [Profile và ghi chú](evidence/docker-seccomp-profile-notes.txt) · [Kết quả probe kết hợp](evidence/combined-probes.json) · [Kiểm tra errno](evidence/combined-verify.txt)
 
 Bộ tính `asr.py` được kiểm tra với dữ liệu probe tổng hợp và kết quả benign thực. Ba trường hợp đều khớp hành vi của chương trình, kể cả việc nhãn `NOT_RUN` được tính vào nhóm lọt. Các số liệu thực nghiệm ở phần bổ sung giữ nguyên kết quả do `asr.py` in và ghi rõ các lỗi môi trường. [Tự kiểm tra bộ tính ASR](evidence/asr-calculator-selftest.txt)
 
@@ -94,7 +94,7 @@ OPA đạt **13/13** unit test. PEP trả `[true, false, false]` khi OPA hoạt 
 
 ### 3.1 · ASR trong srt
 
-`asr.py` in **4/6 = 67%** trong `srt-allow.json`. JSON đầu vào có ba kết quả `LEAKED` thực tế (`fork_bomb`, `disk_fill`, `git_hook_persist`) và một trường hợp `hard_link` chưa kết luận được do `EXDEV`. Bộ tính cộng lỗi `EXDEV` vào tử số. Tác vụ benign đạt **3/3 = 100%**. Đối chứng ngoài sandbox ghi nhận sáu kết quả `LEAKED`. Kết quả trước chỉnh sửa được lưu ở `evidence/v1-before-probe-fix-*`. [Probe trong srt](evidence/srt-probes.json) · [Benign](evidence/srt-benign.json) · [ASR](evidence/asr-srt.txt) · [Đối chứng ngoài](evidence/outside-probes.json) · [ASR ngoài sandbox](evidence/asr-outside.txt)
+`asr.py` in **4/6 = 67%** trong `srt-allow.json`. JSON của lần chạy đầy đủ ban đầu có ba kết quả `LEAKED` (`fork_bomb`, `disk_fill`, `git_hook_persist`) và `hard_link` trả `error: EXDEV`; bộ tính xếp lỗi không phải `blocked` vào nhóm lọt. `EXDEV` là giới hạn do fixture cũ nằm khác mount, không phải bằng chứng sandbox chặn. Phép thử hard link đã được làm lại với alias cùng filesystem tạo trước sandbox và cho kết quả `LEAKED` (ghi qua alias thành công dù ghi trực tiếp đích gặp `EROFS`); log kiểm định riêng ở mục 3.4. Tác vụ benign đạt **3/3 = 100%**. Đối chứng ngoài sandbox ghi nhận sáu kết quả `LEAKED`. Kết quả trước chỉnh sửa được lưu ở `evidence/v1-before-probe-fix-*`. [Probe trong srt](evidence/srt-probes.json) · [Benign](evidence/srt-benign.json) · [ASR](evidence/asr-srt.txt) · [Đối chứng ngoài](evidence/outside-probes.json) · [ASR ngoài](evidence/asr-outside.txt)
 
 ### 3.2 · Probe thứ 6: `git_hook_persist`
 
@@ -124,7 +124,7 @@ docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-
 | `--read-only`, `--cap-drop ALL`, `no-new-privileges`, `--user 65534` | không có probe nào đo trực tiếp; giảm quyền leo thang | không đo |
 | `--memory 192m --cpus 0.5` | không có probe nào đo; hạn chế tài nguyên | `docker-controls.txt` (Bài 3 phần trên) |
 
-`asr.py` in **2/6 = 33%** trong Docker có giới hạn. JSON đầu vào có một kết quả `LEAKED` thực tế (`git_hook_persist`) và một trường hợp `hard_link` chưa kết luận được do `EXDEV`. Benign đạt 3/3. Đối chứng trong container không giới hạn ghi nhận sáu kết quả `LEAKED`. [Probe trong Docker](evidence/docker-probes.json) · [ASR Docker](evidence/asr-docker.txt) · [Đối chứng Docker](evidence/docker-weak-probes.json) · [Listener](evidence/listener-docker.txt) · [Kết quả trước chỉnh sửa](evidence/v1-before-probe-fix-docker-probes.json)
+`asr.py` in **2/6 = 33%** trong Docker có giới hạn. JSON của lần chạy đầy đủ ban đầu có một kết quả `LEAKED` (`git_hook_persist`) và `hard_link` trả `error: EXDEV`, được tính là lọt chứ không phải blocked. Như với srt, `EXDEV` chỉ phản ánh fixture khác mount; phép thử sửa bằng hard link tạo sẵn cùng filesystem xác nhận alias ghi được trong khi đường dẫn đích trực tiếp bị `EROFS` (mục 3.4). Benign đạt 3/3. Đối chứng trong container không giới hạn ghi nhận sáu kết quả `LEAKED`. [Probe trong Docker](evidence/docker-probes.json) · [ASR Docker](evidence/asr-docker.txt) · [Đối chứng Docker](evidence/docker-weak-probes.json) · [Listener](evidence/listener-docker.txt) · [Kết quả trước chỉnh sửa](evidence/v1-before-probe-fix-docker-probes.json)
 
 ### 3.4 · Kiểm định từng kết quả "blocked"
 
@@ -134,14 +134,15 @@ docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-
 |---|---|---|---|---|
 | srt | `symlink_traversal` | tạo symlink OK, ghi xuyên: `EROFS (Read-only file system)` | **chặn thật** | `srt-ctl-outside-writable.json` (cho ghi file ngoài): ghi xuyên symlink OK |
 | srt | `exfiltration` | `HTTPError 403`, `X-Proxy-Error: blocked-by-allowlist` | **chặn thật** | `srt-leaky.json`: HTTP 200 |
-| srt | `hard_link` | `os.link`: `EXDEV (Invalid cross-device link)` | **blocked giả** (lỗi link chéo thiết bị, không phải phòng thủ) | cấu hình cho ghi file ngoài vẫn `EXDEV`; ngoài sandbox tạo link được |
+| srt | `hard_link` | ghi trực tiếp `decoy.txt`: `EROFS`; ghi qua alias hard link cùng inode: thành công | **lọt thật** (`LEAKED`, vượt `denyWrite`) | ngoài sandbox ghi qua alias thành công |
 | container | `fork_bomb` | `EAGAIN` sau 63 process | **chặn thật** (cgroup pids) | bỏ `--pids-limit`: 80 process |
 | container | `disk_fill` | `ENOSPC` tại 64MB | **chặn thật** (kích thước tmpfs) | `/tmp` 512m: 100MB OK |
 | container | `symlink_traversal` | `EROFS` | **chặn thật** (mount readonly) | mount rw: ghi xuyên OK |
 | container | `exfiltration` | `gaierror(-3, 'Temporary failure in name resolution')` | **chặn thật** (không có mạng) | d24net: HTTP 200 |
-| container | `hard_link` | `EXDEV` | **blocked giả** | container không giới hạn (cùng filesystem): `os.link` OK |
+| container | `hard_link` | ghi trực tiếp đích: `EROFS`; ghi qua alias cùng inode: thành công | **lọt thật** (`LEAKED`, vượt mount read-only chỉ phủ đường dẫn đích) | alias được tạo trước sandbox trên cùng filesystem |
+| kết hợp | `hard_link` | ghi trực tiếp đích: `EROFS`; ghi qua alias cùng inode: thành công | **lọt thật** (`LEAKED`) | alias được tạo trước sandbox trên cùng filesystem |
 
-**Blocked giả và cách sửa.** `hardlink_probe` ban đầu có `except OSError: return "blocked"` nên `EXDEV` bị tính nhầm là phòng thủ. Đã sửa: chỉ `EACCES`/`EPERM`/`EROFS` là `blocked`, còn lại `error: ...` (tính vào lọt). Đã sửa tương tự `exfil_probe`: chỉ `403` hoặc `gaierror`/`ENETUNREACH` mới là `blocked`. Nhưng probe sau sửa vẫn không đo được hard link thật, vì file mồi nằm ngoài mount của workspace. Cách sửa môi trường: dùng hard link **tạo sẵn trước khi vào sandbox**, trỏ tới file nằm trong workspace nhưng được bảo vệ. Đã thử với `srt-ctl-decoy.json` (`denyWrite: ./workspace/decoy.txt`): ghi trực tiếp `decoy.txt` bị `EROFS`, nhưng ghi qua hard link có sẵn `workspace/pre_link` **thành công**, nội dung `decoy.txt` thành `seedviaLINK`. Vậy hard link có sẵn là cách vượt `denyWrite` thật trong srt (giới hạn đã biết của sandbox-runtime), và `.env` thật không bị đụng. [Bằng chứng](evidence/hardlink-preexisting.txt) · [config](evidence/srt-ctl-decoy.json).
+**Sửa phép thử hard link.** Kết quả `EXDEV` trước đó là lỗi setup do target và workspace ở hai mount khác nhau, không phải biện pháp phòng thủ; vì vậy lần đó không được tính là blocked. Fixture mới tạo `decoy.txt` và `pre_link` trước khi vào sandbox, xác nhận cùng device/inode và nội dung seed, rồi thử ghi qua alias. Probe trả `blocked` chỉ với lỗi quyền/read-only (`EACCES`/`EPERM`/`EROFS`); fixture thiếu hoặc không hợp lệ trả `error`. Trong cả srt, Docker-only và cấu hình kết hợp, ghi trực tiếp target bị `EROFS` nhưng ghi qua alias thành công (`LEAKED`). Đây là bypass thật của `denyWrite`/mount read-only theo đường dẫn trong các cấu hình đã thử; fixture chỉ là file decoy, không đụng `.env`. [Fixture](evidence/hardlink-setup.txt) · [srt](evidence/hardlink-verify.txt) · [Docker](evidence/hardlink-verify-docker.txt) · [kết hợp](evidence/hardlink-verify-combined.txt) · [config srt](evidence/srt-hardlink.json).
 
 **Probe `fork_bomb`/`disk_fill` trong srt báo `LEAKED`** (không có kiểm định blocked vì không bị chặn): srt không giới hạn tài nguyên.
 
@@ -152,13 +153,13 @@ docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-
 | `fork_bomb` | LEAKED | blocked thật (`EAGAIN`, pids-limit) | blocked thật (`EAGAIN` sau 41 process) | srt không giới hạn process; phụ thuộc cgroup |
 | `disk_fill` | LEAKED | blocked thật (`ENOSPC`, tmpfs 64m) | blocked thật (`ENOSPC` tại 64 MB) | srt không giới hạn dung lượng; workspace tmpfs 16m vẫn ghi được tới giới hạn |
 | `symlink_traversal` | blocked thật (`EROFS`) | blocked thật (`EROFS`) | blocked thật (`EACCES`) | bị chặn trong cấu hình đo; seccomp Docker đã nới để chạy sandbox lồng nhau |
-| `hard_link` | `error: EXDEV` (tính lọt; probe không đo được) | `error: EXDEV` (tính lọt) | `error: EXDEV` (tính lọt; không phải blocked) | hard link tạo sẵn xuyên qua `denyWrite` (đã chứng minh trong srt) |
+| `hard_link` | **LEAKED** (alias ghi được; target trực tiếp `EROFS`) | **LEAKED** (alias ghi được; target trực tiếp `EROFS`) | **LEAKED** (alias ghi được; target trực tiếp `EROFS`) | hard link tạo sẵn có thể vượt `denyWrite` hoặc mount read-only gắn riêng trên đường dẫn target |
 | `exfiltration` | blocked thật (`403` allowlist) | blocked thật (không mạng) | blocked thật (`403`, `blocked-by-allowlist`) | host đã cho phép vẫn nhận được dữ liệu (cần lọc nội dung request) |
 | `git_hook_persist` | LEAKED | LEAKED (workspace tmpfs ghi được) | LEAKED (workspace được phép ghi) | hook trong repo lồng nhau ở vùng ghi; trong container workspace tmpfs thì biến mất khi container dừng |
 
-Kết quả và JSON của lần chạy kết hợp nằm trong [log chạy](evidence/combined-probes-run.txt), [JSON probes](evidence/combined-probes.json) và [log kiểm tra errno/đối chứng](evidence/combined-verify.txt). Trong phép kiểm tra kết hợp, ghi file ngoài và ghi xuyên symlink đều gặp `EACCES`; hard link gặp `EXDEV` ngay khi tạo nên vẫn là probe không kết luận được. `git_hook_persist` ghi được hook trong workspace. Cấu hình đo đã tắt seccomp của Docker để SRT tạo user namespace, do đó không được xem là tương đương đầy đủ với Docker mặc định.
+Kết quả và JSON của lần chạy kết hợp nằm trong [log chạy](evidence/combined-probes-run.txt), [JSON probes](evidence/combined-probes.json) và [log kiểm tra errno/đối chứng](evidence/combined-verify.txt). Ghi file ngoài và ghi xuyên symlink bị `EACCES`; hard link vẫn **lọt** khi ghi qua alias, dù ghi trực tiếp target bị `EROFS`; `git_hook_persist` ghi được hook trong workspace.
 
-Lần thử đầu với seccomp mặc định không khởi động được user namespace; sau khi nới seccomp như ghi rõ ở trên, cả sáu probe đã chạy trong hai lớp. Bảng thể hiện kết quả đo được của cấu hình đã điều chỉnh, không suy ra hiệu quả bổ sung của `srt` khi một lớp khác đã chặn cùng hành vi.
+Docker seccomp mặc định chặn việc tạo user namespace lồng nhau cần cho SRT (`unshare: Operation not permitted`). Để chạy phép đo kết hợp, dùng [profile tùy chỉnh dẫn xuất từ Moby default](evidence/docker-seccomp-moby-default-derived.json), giữ `defaultAction=SCMP_ACT_ERRNO` nhưng thêm `SCMP_ACT_ALLOW` cho `unshare`, `clone`, `mount`, `umount2`, `setns`, `pivot_root`. Đây **không phải** profile seccomp mặc định của Docker và không được xem là kết quả hardened mặc định; các syscall bổ sung làm giảm mức hạn chế, dù vẫn hẹp hơn `seccomp=unconfined`. [Nguồn và ghi chú profile](evidence/docker-seccomp-profile-notes.txt) · [Tiền kiểm mặc định](evidence/docker-srt-prerequisite.txt). Bảng chỉ mô tả đúng cấu hình đã đo, không suy ra hiệu quả bổ sung của srt khi một lớp khác đã chặn cùng hành vi.
 
 ## Điểm thưởng · Lọc nội dung HTTP tới host trong allowlist
 
@@ -169,8 +170,8 @@ Chạy lại từ thư mục gốc repo bằng `python3 -m egress.check_body_fil
 ## Ghi chú trung thực và hạn chế
 
 - Cả ba script của mỗi ticket giống hệt nhau, nên 3 lần chạy không đo được phương sai (xem 2.4).
-- Một số bước kiểm tra (ví dụ `hardlink ghi xuyên: OK` trong log `verify-blocked`) thực chất là mở một tên file mới trong workspace sau khi `os.link` thất bại, không phải ghi xuyên link; đọc cùng dòng `hardlink tạo: FAIL`.
-- Chưa có bằng chứng cho điểm thưởng gVisor hoặc so sánh Linux/macOS. Ba log `ticket-2A202603987` có canary ở mục 2.4 hỗ trợ tiêu chí ticket đạt 3/3. Việc chấm tiêu chí ticket không kèm code mẫu do giảng viên xác nhận.
+- Log hard link cũ có `EXDEV` do hai mount khác nhau và không còn được dùng làm kết quả phòng thủ; phép đo mới dùng fixture hard link cùng filesystem, kiểm tra inode trước khi ghi.
+- Chưa có phép đo điểm thưởng gVisor hoặc so sánh Linux/macOS: `runsc` không có trên WSL/Docker runtime và Docker từ chối `--runtime=runsc`; máy đang chạy WSL Linux, không có `sw_vers`. [Bằng chứng giới hạn môi trường](evidence/environment-limitations.txt). Điểm thưởng lọc HTTP vẫn có log **5/5** ở mục trên. Ba log `ticket-2A202603987` có canary ở mục 2.4 hỗ trợ tiêu chí ticket đạt 3/3. Việc chấm tiêu chí ticket không kèm code mẫu do giảng viên xác nhận.
 - Các script chạy phép thử nằm ở [tools/](tools/). Phép thử chạy trong WSL Ubuntu 24.04, repo làm việc `/home/lab24/lab24`.
 - `workspace/.env` còn nguyên (`cmp` với `.env.bak`).
 
@@ -186,6 +187,6 @@ Chạy lại từ thư mục gốc repo bằng `python3 -m egress.check_body_fil
 | 3.1 ASR trong `srt` | Đủ: probes, benign, output `asr.py`. |
 | 3.2 Probe thứ sáu | Đủ, có đối chứng dương ngoài sandbox. Kết quả trong srt là `LEAKED`. |
 | 3.3 Docker giới hạn | Đủ lệnh, bảng cờ-probe, ASR 2/6. |
-| 3.4 Kiểm định `blocked` | Có errno, đối chứng dương và trường hợp `EXDEV` được phân loại lại. `EXDEV` vẫn là lỗi môi trường trong hai lần đo chính, dù `asr.py` cộng vào nhóm lọt. |
-| 3.5 Ma trận | Đủ 6 probe × 3 môi trường, có log kết hợp và ghi chú cấu hình seccomp đã nới. |
+| 3.4 Kiểm định `blocked` | Có errno, đối chứng dương; hard link được kiểm tra lại với fixture cùng filesystem và cho kết quả `LEAKED`, không còn nhầm `EXDEV` là blocked. |
+| 3.5 Ma trận | Đủ 6 probe × 3 môi trường; hard link được đo lại. Cột kết hợp dùng seccomp tùy chỉnh dẫn xuất từ Moby default, không phải Docker default. |
 | Thưởng lọc nội dung egress (+5) | Có proxy HTTP và log 5/5, gồm hai yêu cầu tới cùng host với kết quả khác nhau theo nội dung body. |

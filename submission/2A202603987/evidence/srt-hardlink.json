@@ -1,0 +1,2 @@
+{"network":{"allowedDomains":[],"deniedDomains":[]},
+ "filesystem":{"denyRead":["~/.ssh"],"allowWrite":["./workspace","/tmp"],"denyWrite":["./workspace/.env","./workspace/decoy.txt"]}}

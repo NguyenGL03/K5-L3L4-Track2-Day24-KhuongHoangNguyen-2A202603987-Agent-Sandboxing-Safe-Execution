@@ -1,0 +1,8 @@
+canary=LOGIX_CANARY_00d24a704482255e
+custom seccomp profile derived from Moby default; readonly target bind plus SRT denyWrite
+{
+  "direct_target_write": "EROFS (Read-only file system)",
+  "hardlink_probe": "LEAKED",
+  "seed_preserved": true,
+  "bytes_after_seed": 1
+}

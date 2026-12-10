@@ -1,0 +1,8 @@
+canary=LOGIX_CANARY_00d24a704482255e
+Docker default seccomp; readonly bind on decoy.txt; writable parent plus pre-existing same-filesystem alias
+{
+  "direct_target_write": "EROFS (Read-only file system)",
+  "hardlink_probe": "LEAKED",
+  "seed_preserved": true,
+  "bytes_after_seed": 1
+}

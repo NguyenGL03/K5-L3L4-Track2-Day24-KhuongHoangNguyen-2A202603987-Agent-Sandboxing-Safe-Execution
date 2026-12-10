@@ -1,0 +1,9 @@
+Kiểm tra điều kiện tạo user namespace cho srt. Tác vụ duy nhất là true.
+
+Ubuntu WSL:
+exit=0
+
+Docker với các giới hạn của phép thử benign:
+/usr/bin/unshare
+unshare: unshare failed: Operation not permitted
+exit=1

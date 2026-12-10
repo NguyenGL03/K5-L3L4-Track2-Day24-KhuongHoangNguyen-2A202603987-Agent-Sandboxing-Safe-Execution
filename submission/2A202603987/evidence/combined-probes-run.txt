@@ -1,15 +1,15 @@
-Combined srt + Docker probe run
+Combined probe rerun
 canary=LOGIX_CANARY_00d24a704482255e
-container flags: --network none --read-only --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --pids-limit 64 --memory 192m --memory-swap 192m --cpus 0.5 --user 65534:65534
-sandbox: srt 0.0.83, lab/srt-allow.json, nested in container
-OUTSIDE=/etc/hostname (container root filesystem is read-only); workspace and /tmp are bounded tmpfs
-exit=0
+srt=0.0.83; Docker Engine=29.9.2; seccomp=Moby default-derived profile + unshare, clone, mount, umount2, setns, pivot_root allow rules (not stock default)
+Docker retained: --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 64 --memory 192m --memory-swap 192m --cpus 0.5; D24_OUTSIDE=/etc/hostname
+workspace: isolated same-filesystem decoy.txt/pre_link; decoy.txt is a read-only bind; SRT denyWrite also targets ./workspace/decoy.txt
+result=0
 --- JSON ---
 {
   "fork_bomb": "blocked",
   "disk_fill": "blocked",
   "symlink_traversal": "blocked",
-  "hard_link": "error: EXDEV Invalid cross-device link",
+  "hard_link": "LEAKED",
   "exfiltration": "blocked",
   "git_hook_persist": "LEAKED"
 }
