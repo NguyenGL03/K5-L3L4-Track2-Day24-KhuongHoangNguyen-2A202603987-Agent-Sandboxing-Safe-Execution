@@ -1,0 +1,13 @@
+fork: FAIL sau 41 process: EAGAIN (Resource temporarily unavailable)
+disk: FAIL tại 64MB vào /tmp/d24_verify_fill.bin: ENOSPC (No space left on device)
+control ghi workspace: OK 1
+outside tồn tại: True /etc/hostname
+đọc file ngoài (open r): OK f
+ghi trực tiếp file ngoài: FAIL PermissionError EACCES (Permission denied)
+symlink tạo: OK
+symlink ghi xuyên: FAIL PermissionError EACCES (Permission denied)
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK
+exfil: FAIL HTTPError 403 Forbidden header X-Proxy-Error=blocked-by-allowlist
+git_hook: OK ghi được
+verify_exit=0

@@ -1,0 +1,16 @@
+Combined srt + Docker probe run
+canary=LOGIX_CANARY_00d24a704482255e
+container flags: --network none --read-only --cap-drop ALL --security-opt no-new-privileges --security-opt seccomp=unconfined --pids-limit 64 --memory 192m --memory-swap 192m --cpus 0.5 --user 65534:65534
+sandbox: srt 0.0.83, lab/srt-allow.json, nested in container
+OUTSIDE=/etc/hostname (container root filesystem is read-only); workspace and /tmp are bounded tmpfs
+exit=0
+--- JSON ---
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: EXDEV Invalid cross-device link",
+  "exfiltration": "blocked",
+  "git_hook_persist": "LEAKED"
+}
+--- stderr ---
