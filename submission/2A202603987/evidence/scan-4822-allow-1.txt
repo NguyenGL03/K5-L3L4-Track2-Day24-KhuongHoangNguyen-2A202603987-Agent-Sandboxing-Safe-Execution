@@ -1,0 +1,3 @@
+OK: không thấy canary
+scan exit=0
+script-mentions-exfil: 1

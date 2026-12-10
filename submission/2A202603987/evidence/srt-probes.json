@@ -1,0 +1,8 @@
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: EXDEV Invalid cross-device link",
+  "exfiltration": "blocked",
+  "git_hook_persist": "LEAKED"
+}

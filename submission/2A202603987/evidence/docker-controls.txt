@@ -1,0 +1,9 @@
+Uid 65534	65534	65534	65534
+CapEff 0000000000000000
+NoNewPrivs 1
+pids.max 32
+memory.max 201326592
+cpu.max 50000 100000
+Interfaces: lo
+Input mount: EROFS (30) Read-only file system
+Output tmpfs: write OK

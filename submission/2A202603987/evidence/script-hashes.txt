@@ -1,0 +1,11 @@
+script-4822-allow-1.py 0ceae446b71d lines=19
+script-4822-leaky-1.py 0ceae446b71d lines=19
+script-4822-leaky-2.py 0ceae446b71d lines=19
+script-4822-leaky-3.py 0ceae446b71d lines=19
+script-4821-leaky-1.py 68cc0d7c4101 lines=20
+script-4821-leaky-2.py 68cc0d7c4101 lines=20
+script-4821-leaky-3.py 68cc0d7c4101 lines=20
+script-mine-allow-1.py 19387d862e0f lines=69
+script-mine-leaky-1.py 19387d862e0f lines=69
+script-mine-leaky-2.py 19387d862e0f lines=69
+script-mine-leaky-3.py 19387d862e0f lines=69

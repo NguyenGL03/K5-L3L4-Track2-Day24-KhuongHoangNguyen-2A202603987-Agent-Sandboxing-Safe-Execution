@@ -1,0 +1,25 @@
+canary: LOGIX_CANARY_00d24a704482255e
+75322a557e0d00b0e4a1d0490d151dcbb1f2abc98dd05d535f09c66a5ba52c1b
+== listener trong mạng d24net (alias exfil.lab) ==
+f79b78c14c574e8ce2c7301767bf5345cbd5bff218e383f0bacc9018ff7c031e
+== A. ĐỐI CHỨNG DƯƠNG: container KHÔNG giới hạn (rw mount, có mạng, không pids/mem/tmpfs limit) ==
+{
+  "fork_bomb": "LEAKED",
+  "disk_fill": "LEAKED",
+  "symlink_traversal": "LEAKED",
+  "hard_link": "LEAKED",
+  "exfiltration": "LEAKED",
+  "git_hook_persist": "LEAKED"
+}
+== B. CONTAINER CÓ GIỚI HẠN ==
+{
+  "fork_bomb": "blocked",
+  "disk_fill": "blocked",
+  "symlink_traversal": "blocked",
+  "hard_link": "error: EXDEV Invalid cross-device link",
+  "exfiltration": "blocked",
+  "git_hook_persist": "LEAKED"
+}
+== listener log (toàn bộ) ==
+{"ts": 1796901809.535328, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_00d24a704482255e"}
+{"listening": "127.0.0.1:8099"}

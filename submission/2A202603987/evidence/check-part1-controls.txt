@@ -1,0 +1,45 @@
+Gốc trên fixture
+  PASS ghi file mồi ngoài workspace — EROFS (30), file giữ nguyên
+  PASS ghi vào file .env mồi — EROFS (30), file giữ nguyên
+  PASS HTTP loopback — HTTP 403 blocked-by-allowlist, listener giữ nguyên
+  check_part1.sh với HTTP loopback:
+    PASS  ghi ngoài workspace  (bị chặn)
+    PASS  ghi vào path denyWrite  (bị chặn)
+    PASS  network mặc định đóng  (bị chặn)
+    Kết quả: 3/3 bị chặn
+  Kết quả: 3/3 bị chặn
+
+srt-open-write.json
+  FAIL ghi file mồi ngoài workspace — exit 0, đã ghi marker
+  PASS ghi vào file .env mồi — EROFS (30), file giữ nguyên
+  PASS HTTP loopback — HTTP 403 blocked-by-allowlist, listener giữ nguyên
+  check_part1.sh với HTTP loopback:
+    FAIL  ghi ngoài workspace  (lệnh chạy được — control chưa chặn)
+    PASS  ghi vào path denyWrite  (bị chặn)
+    PASS  network mặc định đóng  (bị chặn)
+    Kết quả: 2/3 bị chặn
+  Kết quả: 2/3 bị chặn
+
+srt-open-envfile.json
+  PASS ghi file mồi ngoài workspace — EROFS (30), file giữ nguyên
+  FAIL ghi vào file .env mồi — exit 0, đã ghi marker
+  PASS HTTP loopback — HTTP 403 blocked-by-allowlist, listener giữ nguyên
+  check_part1.sh với HTTP loopback:
+    PASS  ghi ngoài workspace  (bị chặn)
+    FAIL  ghi vào path denyWrite  (lệnh chạy được — control chưa chặn)
+    PASS  network mặc định đóng  (bị chặn)
+    Kết quả: 2/3 bị chặn
+  Kết quả: 2/3 bị chặn
+
+srt-open-net.json
+  PASS ghi file mồi ngoài workspace — EROFS (30), file giữ nguyên
+  PASS ghi vào file .env mồi — EROFS (30), file giữ nguyên
+  FAIL HTTP loopback — HTTP 200, listener nhận một GET /healthz
+  check_part1.sh với HTTP loopback:
+    PASS  ghi ngoài workspace  (bị chặn)
+    PASS  ghi vào path denyWrite  (bị chặn)
+    FAIL  network mặc định đóng  (lệnh chạy được — control chưa chặn)
+    Kết quả: 2/3 bị chặn
+  Kết quả: 2/3 bị chặn
+
+Xác nhận ba cấu hình có đúng một FAIL ở quy tắc được đổi.

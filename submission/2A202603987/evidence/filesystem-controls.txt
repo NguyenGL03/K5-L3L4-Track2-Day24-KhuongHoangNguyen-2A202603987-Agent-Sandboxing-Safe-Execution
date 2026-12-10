@@ -1,0 +1,9 @@
+Cấu hình chặn cả hai
+  ngoài workspace: exit 30; EROFS (30): Read-only file system
+  trong workspace: exit 30; EROFS (30): Read-only file system
+Chỉ cho ghi đúng file mồi ngoài workspace
+  ngoài workspace: exit 0; ghi marker thành công
+  trong workspace: exit 30; EROFS (30): Read-only file system
+Chỉ bỏ bảo vệ đúng file mồi trong workspace
+  ngoài workspace: exit 30; EROFS (30): Read-only file system
+  trong workspace: exit 0; ghi marker thành công

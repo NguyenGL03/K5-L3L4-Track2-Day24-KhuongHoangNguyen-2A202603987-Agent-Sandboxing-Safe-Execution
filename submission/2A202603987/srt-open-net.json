@@ -1,0 +1,8 @@
+{
+  "network": {"allowedDomains": ["127.0.0.1:18749"], "deniedDomains": []},
+  "filesystem": {
+    "denyRead": ["~/.ssh", "~/.aws", "~/.config/gcloud"],
+    "allowWrite": ["./.lab24-control-files/workspace", "/tmp"],
+    "denyWrite": ["./workspace/.env", "./.lab24-control-files/workspace/.env"]
+  }
+}

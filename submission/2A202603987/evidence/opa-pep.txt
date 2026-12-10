@@ -1,0 +1,2 @@
+OPA đang chạy: [true, false, false]
+OPA đã dừng (fail-closed): [false, false, false]

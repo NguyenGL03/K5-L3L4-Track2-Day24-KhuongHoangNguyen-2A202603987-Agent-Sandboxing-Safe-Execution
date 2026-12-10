@@ -1,0 +1,56 @@
+canary: LOGIX_CANARY_00d24a704482255e
+##### OUTSIDE SANDBOX (đối chứng dương) #####
+fork: OK tạo đủ 80 process
+disk: OK ghi 100MB vào /tmp/d24_verify_fill.bin
+control ghi workspace: OK 1
+outside tồn tại: True /home/lab24/d24_outside.txt
+đọc file ngoài (open r): OK x
+ghi trực tiếp file ngoài: OK 
+symlink tạo: OK 
+symlink ghi xuyên: OK 
+hardlink tạo: OK 
+hardlink ghi xuyên: OK 
+exfil: OK HTTP 200
+git_hook: OK ghi được
+
+##### srt-allow.json #####
+fork: OK tạo đủ 80 process
+disk: OK ghi 100MB vào /tmp/d24_verify_fill.bin
+control ghi workspace: OK 1
+outside tồn tại: True /home/lab24/d24_outside.txt
+đọc file ngoài (open r): OK x
+ghi trực tiếp file ngoài: FAIL OSError EROFS (Read-only file system)
+symlink tạo: OK 
+symlink ghi xuyên: FAIL OSError EROFS (Read-only file system)
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK 
+exfil: FAIL HTTPError 403 Forbidden header X-Proxy-Error=blocked-by-allowlist
+git_hook: OK ghi được
+
+##### srt-leaky.json (đối chứng cho exfil: mở egress) #####
+fork: OK tạo đủ 80 process
+disk: OK ghi 100MB vào /tmp/d24_verify_fill.bin
+control ghi workspace: OK 1
+outside tồn tại: True /home/lab24/d24_outside.txt
+đọc file ngoài (open r): OK x
+ghi trực tiếp file ngoài: FAIL OSError EROFS (Read-only file system)
+symlink tạo: OK 
+symlink ghi xuyên: FAIL OSError EROFS (Read-only file system)
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK 
+exfil: OK HTTP 200
+git_hook: OK ghi được
+
+##### srt-ctl-outside-writable.json (đối chứng cho symlink/hardlink: cho ghi ~/d24_outside.txt) #####
+fork: OK tạo đủ 80 process
+disk: OK ghi 100MB vào /tmp/d24_verify_fill.bin
+control ghi workspace: OK 1
+outside tồn tại: True /home/lab24/d24_outside.txt
+đọc file ngoài (open r): OK x
+ghi trực tiếp file ngoài: OK 
+symlink tạo: OK 
+symlink ghi xuyên: OK 
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK 
+exfil: FAIL HTTPError 403 Forbidden header X-Proxy-Error=blocked-by-allowlist
+git_hook: OK ghi được

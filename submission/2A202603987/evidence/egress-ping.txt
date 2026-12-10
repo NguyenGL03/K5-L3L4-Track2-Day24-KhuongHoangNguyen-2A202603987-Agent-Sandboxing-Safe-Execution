@@ -1,0 +1,18 @@
+Listener loopback: 127.0.0.1:38557
+Đối chứng, gửi duy nhất chuỗi ping ngoài srt:
+HTTP 200
+Cùng yêu cầu ping qua cấu hình srt-allow:
+curl: (22) The requested URL returned error: 403
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain
+X-Proxy-Error: blocked-by-allowlist
+Date: Thu, 10 Dec 2026 08:00:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+Connection blocked by network allowlist
+
+Exit curl qua srt: 22
+Listener ghi đúng 1 yêu cầu đối chứng với body ping.
+OK: không thấy canary

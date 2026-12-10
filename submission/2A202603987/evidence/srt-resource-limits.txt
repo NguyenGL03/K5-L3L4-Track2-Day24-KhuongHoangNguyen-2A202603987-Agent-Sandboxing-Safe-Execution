@@ -1,0 +1,9 @@
+Ngoài srt:
+pids.max=max
+memory.max=max
+cpu.max=max 100000
+Trong srt:
+pids.max=max
+memory.max=max
+cpu.max=max 100000
+Các giá trị cgroup đọc được giống nhau.

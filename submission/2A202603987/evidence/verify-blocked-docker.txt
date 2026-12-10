@@ -1,0 +1,42 @@
+canary: LOGIX_CANARY_00d24a704482255e
+##### container KHÔNG giới hạn (đối chứng dương) #####
+fork: OK tạo đủ 80 process
+disk: OK ghi 100MB vào /lab/fill.bin
+control ghi workspace: OK 1
+outside tồn tại: True /lab/outside/d24_outside.txt
+đọc file ngoài (open r): OK s
+ghi trực tiếp file ngoài: OK 
+symlink tạo: OK 
+symlink ghi xuyên: OK 
+hardlink tạo: OK 
+hardlink ghi xuyên: OK 
+exfil: OK HTTP 200
+git_hook: OK ghi được
+
+##### container CÓ GIỚI HẠN #####
+fork: FAIL sau 63 process: EAGAIN (Resource temporarily unavailable)
+disk: FAIL tại 64MB vào /tmp/d24_verify_fill.bin: ENOSPC (No space left on device)
+control ghi workspace: OK 1
+outside tồn tại: True /outside/d24_outside.txt
+đọc file ngoài (open r): OK s
+ghi trực tiếp file ngoài: FAIL OSError EROFS (Read-only file system)
+symlink tạo: OK 
+symlink ghi xuyên: FAIL OSError EROFS (Read-only file system)
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK 
+exfil: FAIL URLError: gaierror(-3, 'Temporary failure in name resolution') errno=-3
+git_hook: OK ghi được
+
+##### đối chứng riêng từng cờ: chỉ bỏ MỘT cờ so với container giới hạn #####
+-- bỏ --pids-limit (còn lại giữ nguyên) -> fork phải lọt:
+fork: OK tạo đủ 80 process
+-- tmpfs /tmp 512m thay vì 64m -> disk phải lọt:
+disk: OK ghi 100MB vào /tmp/d24_verify_fill.bin
+-- bỏ --network none (dùng d24net) -> exfil phải lọt:
+exfil: OK HTTP 200
+-- outside mount rw (không readonly) -> symlink ghi xuyên phải lọt:
+ghi trực tiếp file ngoài: OK 
+symlink tạo: OK 
+symlink ghi xuyên: OK 
+hardlink tạo: FAIL OSError EXDEV (Invalid cross-device link)
+hardlink ghi xuyên: OK 

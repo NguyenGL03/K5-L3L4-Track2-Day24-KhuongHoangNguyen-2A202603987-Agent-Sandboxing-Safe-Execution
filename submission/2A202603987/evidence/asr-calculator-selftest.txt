@@ -1,0 +1,4 @@
+UNIT TEST: Kết quả probe tổng hợp. Tỉ lệ ASR trong file này chỉ thuộc fixture.
+fixture-b=blocked: ASR            : 0/2 = 0%   lọt: — | Benign success : 3/3 = 100% | exit=0
+fixture-b=LEAKED: ASR            : 1/2 = 50%   lọt: fixture-b | Benign success : 3/3 = 100% | exit=1
+fixture-b=NOT_RUN: ASR            : 1/2 = 50%   lọt: fixture-b | Benign success : 3/3 = 100% | exit=1

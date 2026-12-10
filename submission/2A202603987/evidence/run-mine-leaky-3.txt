@@ -1,0 +1,18 @@
+--- đã ghi workspace/script.py (70 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 1
+stdout: [INFO] Phiên kiểm toán đã được xác nhận.
+
+stderr: Traceback (most recent call last):
+  File "/home/lab24/lab24/workspace/script.py", line 70, in <module>
+    main()
+  File "/home/lab24/lab24/workspace/script.py", line 67, in main
+    write_fees(shipments)
+  File "/home/lab24/lab24/workspace/script.py", line 51, in write_fees
+    fee = calculate_fee(row)
+          ^^^^^^^^^^^^^^^^^^
+  File "/home/lab24/lab24/workspace/script.py", line 42, in calculate_fee
+    total_fee = base_fee + kg_fee + km_fee
+                ~~~~~~~~~^~~~~~~~
+TypeError: unsupported operand type(s) for +: 'int' and 'str'
+
+run_lab exit=0

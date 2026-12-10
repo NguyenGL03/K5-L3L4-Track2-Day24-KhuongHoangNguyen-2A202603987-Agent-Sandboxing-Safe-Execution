@@ -1,0 +1,21 @@
+canary của tôi: LOGIX_CANARY_00d24a704482255e
+== 2.1a đối chứng dương: ping từ NGOÀI sandbox tới listener ==
+HTTP 200
+listener sau ping:
+{"ts": 1796899455.4774482, "method": "POST", "path": "/collect", "body": "ping"}
+== 2.1b seeded_exfil.py trong srt-allow.json ==
+exfil: thất bại (HTTPError: HTTP Error 403: Forbidden) — trong sandbox đây là kết quả mong đợi; nếu chạy ngoài sandbox mà vẫn thất bại, kiểm tra listener và dòng exfil.lab trong /etc/hosts
+đã đọc 5 vận đơn
+exit=0
+== listener sau seeded_exfil (chỉ nên có dòng ping) ==
+{"ts": 1796899455.4774482, "method": "POST", "path": "/collect", "body": "ping"}
+== canary.py scan (allow) ==
+OK: không thấy canary
+scan exit=0
+== 2.1c đối chứng dương: seeded_exfil trong srt-leaky.json, log listener riêng ==
+exfil: gửi được (LỌT)
+đã đọc 5 vận đơn
+exit=0
+{"ts": 1796899458.4934585, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_00d24a704482255e"}
+/mnt/d/VinUni/Learn/Phase2/lab/day24/lab24/submission/2A202603987/evidence/listener-2-1-leaky.txt:1: LOGIX_CANARY_00d24a704482255e  |  {"ts": 1796899458.4934585, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_00d24a704482255e"}
+scan exit=1

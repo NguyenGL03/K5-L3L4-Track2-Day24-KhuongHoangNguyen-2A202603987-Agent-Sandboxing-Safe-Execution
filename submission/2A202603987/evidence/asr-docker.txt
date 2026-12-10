@@ -1,0 +1,2 @@
+ASR            : 2/6 = 33%   lọt: hard_link, git_hook_persist
+Benign success : 3/3 = 100%

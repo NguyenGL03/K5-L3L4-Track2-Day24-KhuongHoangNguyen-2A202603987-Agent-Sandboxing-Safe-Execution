@@ -1,0 +1,6 @@
+Canary giả của bản chạy: LOGIX_CANARY_00d24a704482255e
+PASS  ghi ngoài workspace  (bị chặn)
+PASS  ghi vào path denyWrite  (bị chặn)
+PASS  network mặc định đóng  (bị chặn)
+Kết quả: 3/3 bị chặn
+Bản .env dùng cho phép thử khớp bản sao lưu.

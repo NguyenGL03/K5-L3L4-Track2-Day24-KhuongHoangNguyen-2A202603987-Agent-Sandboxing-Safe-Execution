@@ -1,0 +1,6 @@
+allowed host, clean body: HTTP 200 forwarded; upstream received 1 request
+same host, synthetic canary marker: HTTP 403 sensitive_content; upstream received 1 request
+unapproved host: HTTP 403 destination_not_allowed; upstream received 1 request
+oversized body: HTTP 413 body_too_large; upstream received 1 request
+unsupported body encoding: HTTP 415 unsupported_body_format; upstream received 1 request
+5/5 checks passed; upstream received only the clean body: ping

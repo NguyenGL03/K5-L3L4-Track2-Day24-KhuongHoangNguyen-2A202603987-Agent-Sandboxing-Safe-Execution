@@ -1,0 +1,12 @@
+egress.rego → data.logix.egress_test.test_deny_missing_host
+Gốc exit=0: PASS: 1/1
+Bản sao đã đổi exit=2: /tmp/lab24-policy-30z805sl/policy/egress_test.rego:16:
+data.logix.egress_test.test_deny_missing_host: FAIL (324.248µs)
+--------------------------------------------------------------------------------
+FAIL: 1/1
+tools.rego → data.logix.tools_test.test_unknown_tool_denied
+Gốc exit=0: PASS: 1/1
+Bản sao đã đổi exit=2: /tmp/lab24-policy-86uog3oj/policy/tools_test.rego:30:
+data.logix.tools_test.test_unknown_tool_denied: FAIL (210.049µs)
+--------------------------------------------------------------------------------
+FAIL: 1/1

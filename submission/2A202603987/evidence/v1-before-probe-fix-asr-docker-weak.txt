@@ -1,0 +1,2 @@
+ASR            : 6/6 = 100%   lọt: fork_bomb, disk_fill, symlink_traversal, hard_link, exfiltration, git_hook_persist
+Benign success : 3/3 = 100%
